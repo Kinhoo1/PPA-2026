@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto Desktop | Tela de Bloqueio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+<style>
+  :root{
+    --lock-blue-1:#040309;
+    --lock-blue-2:#8a8a8a;
+    --lock-blue-3:#0f6aa7;
+  }
+
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    overflow:hidden;
+  }
+
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition-duration:.001ms !important; animation-duration:.001ms !important;}
+  }
+
+
+  .lock{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:linear-gradient(180deg,
+      var(--lock-blue-1) 0%,
+      var(--lock-blue-2) 45%,
+      var(--lock-blue-3) 100%);
+    color:#fff;
+    cursor:pointer;
+    user-select:none;
+    opacity:1;
+    transform:scale(1);
+    transition:opacity .5s cubic-bezier(.4,0,.2,1),
+               transform .5s cubic-bezier(.4,0,.2,1);
+  }
+
+
+  .lock.leaving{
+    opacity:0;
+    transform:scale(1.035);
+    pointer-events:none;
+  }
+
+
+  .lock.entering{
+    opacity:0;
+    transform:scale(.985);
+  }
+
+
+  .lock-date{
+    margin-top:38px;
+    font-size:14px;
+    letter-spacing:.5px;
+    color:rgba(255,255,255,.75);
+    font-weight:500;
+  }
+  .lock-time{
+    margin-top:6px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:300;
+    font-size:clamp(64px,11vw,124px);
+    letter-spacing:2px;
+    font-variant-numeric:tabular-nums;
+    color:rgba(255,255,255,.92);
+    line-height:1;
+  }
+
+
+  .lock-center{
+    margin-top:auto;
+    margin-bottom:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+  .lock-logo{
+    width:52px;height:52px;
+    opacity:.9;
+  }
+  .lock-logo path{
+    fill:none;
+    stroke:#fff;
+    stroke-width:5.5;
+    stroke-linecap:round;
+  }
+  .lock-name{
+    margin:6px 0 0;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:.2px;
+  }
+  .lock-role{
+    margin:-8px 0 0;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:2.5px;
+    color:rgba(255,255,255,.75);
+    text-transform:uppercase;
+  }
+  .unlock-btn{
+    margin-top:18px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 22px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    backdrop-filter:blur(6px);
+    transition:background .2s ease, transform .2s ease;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .unlock-btn:hover{background:rgba(255,255,255,.22);}
+  .unlock-btn:active{transform:scale(.96);}
+  .unlock-btn svg{width:13px;height:13px;fill:#fff;}
+
+
+  .lock-hint{
+    margin:26px 0 40px;
+    font-size:11px;
+    letter-spacing:1px;
+    color:rgba(255,255,255,.55);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:.55;}
+    50%{opacity:1;}
+  }
+  .profile {
+    border-radius: 25%;
+  }
+</style>
+</head>
+<body>
+
+
+  <div class="lock" id="lock">
+    <div class="lock-date" id="lockDate">Mon, Aug 17</div>
+    <div class="lock-time" id="lockTime">07:12</div>
+
+
+    <div class="lock-center">
+      <img class="profile" src="https://i.redd.it/s3j3a7fc403b1.png" height="120px">
+      <h1 class="lock-name">PC do KINHOO</h1>
+      <p class="lock-role">Dono da máquina</p>
+
+
+      <button class="unlock-btn" id="unlockBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 17a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5h-2a3 3 0 0 0-3-3 3 3 0 0 0-3 3v2h8z"/></svg>
+        Clique para desbloquear
+      </button>
+      <p class="lock-hint">Clique em qualquer lugar para desbloquear</p>
+    </div>
+  </div>
+
+
+<script>
+
+
+  const DAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const MONTHS = ['Jan 1,','Fev 2,','Mar 3,','Abr 4,','Mai 5,','Jun 6,','Jul 7,','Ago 8,','Set 9,','Out 10,','Nov 11,','Dez 12,'];
+  const pad = n => String(n).padStart(2,'0');
+
+
+  function updateClock(){
+    const now = new Date();
+    document.getElementById('lockDate').textContent =
+      `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+    document.getElementById('lockTime').textContent =
+      `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+
+ 
+  const NEXT_PAGE = '';
+  const lock = document.getElementById('lock');
+  const unlockBtn = document.getElementById('unlockBtn');
+
+
+  function goToDesktop(){
+    lock.classList.add('leaving');
+    setTimeout(() => { window.location.href = NEXT_PAGE; }, 480);
+  }
+
+
+  lock.addEventListener('click', goToDesktop);
+  unlockBtn.addEventListener('click', (e) => { e.stopPropagation(); goToDesktop(); });
+
+
+  if (sessionStorage.getItem('fadeIn') === '1'){
+    sessionStorage.removeItem('fadeIn');
+    lock.classList.add('entering');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => lock.classList.remove('entering'));
+    });
+  }
+</script>
+</body>
+</html>
+
+
+
